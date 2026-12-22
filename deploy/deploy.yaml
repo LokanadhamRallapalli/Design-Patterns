@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claim-workflow
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: claim-workflow}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: claim-workflow}
+    spec:
+      serviceAccountName: claim-workflow
+      terminationGracePeriodSeconds: 60
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: {app: claim-workflow}
+      containers:
+        - name: app
+          image: registry.example.com/claim-workflow:1.14.2
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 500m, memory: 512Mi}
+            limits: {memory: 512Mi}
+          startupProbe:
+            httpGet: {path: /live, port: 8080}
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: {path: /live, port: 8080}
+            periodSeconds: 10
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+            periodSeconds: 5
+            failureThreshold: 2
+          lifecycle:
+            preStop:
+              exec: {command: ["sleep", "10"]}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: claim-workflow
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels: {app: claim-workflow}

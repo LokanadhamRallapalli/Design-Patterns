@@ -1,0 +1,5 @@
+0 {'w1': 'saved', 'majority': 'not confirmed'} {'w1': False, 'majority': False}
+1 {'w1': 'saved', 'majority': 'not confirmed'} {'w1': False, 'majority': False}
+2 {'w1': 'saved', 'majority': 'not confirmed'} {'w1': False, 'majority': False}
+3 {'w1': 'saved', 'majority': 'not confirmed'} {'w1': False, 'majority': False}
+4 {'w1': 'saved', 'majority': 'not confirmed'} {'w1': False, 'majority': False}

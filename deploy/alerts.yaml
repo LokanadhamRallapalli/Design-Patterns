@@ -1,0 +1,21 @@
+groups:
+  - name: claims
+    rules:
+      - alert: ClaimFilingFastBurn
+        expr: |
+          (sum(rate(claims_requests_total{code=~"5.."}[1h]))
+            / sum(rate(claims_requests_total[1h]))) > (14.4 * 0.001)
+          and
+          (sum(rate(claims_requests_total{code=~"5.."}[5m]))
+            / sum(rate(claims_requests_total[5m]))) > (14.4 * 0.001)
+        labels: {severity: page}
+      - alert: OutboxStuck
+        expr: outbox_oldest_unsent_seconds > 60
+        for: 2m
+        labels: {severity: page}
+      - alert: CommandsUnknown
+        expr: commands_unknown_oldest_seconds > 900
+        labels: {severity: page}
+      - alert: ParkedKeysGrowing
+        expr: delta(parked_keys[30m]) > 10
+        labels: {severity: ticket}
